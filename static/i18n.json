@@ -95,7 +95,7 @@
     "report_modal_title": "Missbrauchsmeldung (Entwurf)",
     "report_to": "An",
     "report_subject": "Betreff",
-    "report_hint": "Entwurf auf Englisch (üblich bei Abuse-Stellen). Empfängeradressen in den Headern wurden entfernt. Bitte vor dem Senden prüfen.",
+    "report_hint": "Entwurf auf Englisch (üblich bei Abuse-Stellen) und bittet ausdrücklich um Sperrung des Absenders. Empfängeradressen in den Headern wurden entfernt. TraceMap sendet nichts automatisch und wirkt nicht auf fremde Server ein – du prüfst, ergänzt und verschickst die Meldung selbst.",
     "btn_copy": "Kopieren",
     "btn_mailto": "Im Mailprogramm öffnen",
     "copied": "Kopiert.",
@@ -153,7 +153,8 @@
     "imprint_pdf_hash": "Prüfwert",
     "btn_quit": "App beenden",
     "maxmind_notice": "This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com.",
-    "err_no_traceroute": "Das Programm «traceroute» wurde nicht gefunden. Bitte installieren: {hint}"
+    "err_no_traceroute": "Das Programm «traceroute» wurde nicht gefunden. Bitte installieren: {hint}",
+    "report_links_label": "Weitere Meldestellen"
   },
   "en": {
     "app_title": "4CPA TraceMap",
@@ -251,7 +252,7 @@
     "report_modal_title": "Abuse report (draft)",
     "report_to": "To",
     "report_subject": "Subject",
-    "report_hint": "Draft in English (standard for abuse desks). Recipient addresses in the headers were removed. Please review before sending.",
+    "report_hint": "Draft in English (standard for abuse desks), explicitly asking the sender to be blocked. Recipient addresses in the headers were removed. TraceMap never sends anything automatically and never acts on a remote server itself — you review, complete and send the report yourself.",
     "btn_copy": "Copy",
     "btn_mailto": "Open in mail app",
     "copied": "Copied.",
@@ -309,7 +310,8 @@
     "imprint_pdf_hash": "Checksum",
     "btn_quit": "Quit app",
     "maxmind_notice": "This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com.",
-    "err_no_traceroute": "The program 'traceroute' was not found. Please install it: {hint}"
+    "err_no_traceroute": "The program 'traceroute' was not found. Please install it: {hint}",
+    "report_links_label": "Other reporting channels"
   },
   "fr": {
     "app_title": "4CPA TraceMap",
@@ -407,7 +409,7 @@
     "report_modal_title": "Signalement d'abus (brouillon)",
     "report_to": "À",
     "report_subject": "Objet",
-    "report_hint": "Brouillon en anglais (usage courant). Les adresses du destinataire ont été retirées des en-têtes. À vérifier avant l'envoi.",
+    "report_hint": "Brouillon en anglais (usage courant), demandant explicitement le blocage de l'expéditeur. Les adresses du destinataire ont été retirées des en-têtes. TraceMap n'envoie rien automatiquement et n'agit jamais sur un serveur distant — vous vérifiez, complétez et envoyez vous-même le signalement.",
     "btn_copy": "Copier",
     "btn_mailto": "Ouvrir dans la messagerie",
     "copied": "Copié.",
@@ -465,6 +467,7 @@
     "imprint_pdf_hash": "Empreinte",
     "btn_quit": "Quitter l'app",
     "maxmind_notice": "This product includes GeoLite2 data created by MaxMind, available from https://www.maxmind.com.",
-    "err_no_traceroute": "Le programme « traceroute » est introuvable. Veuillez l'installer : {hint}"
+    "err_no_traceroute": "Le programme « traceroute » est introuvable. Veuillez l'installer : {hint}",
+    "report_links_label": "Autres points de signalement"
   }
 }

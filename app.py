@@ -327,6 +327,42 @@ def quit_app():
     return {"ok": True}
 
 
+
+KNOWN_MAILBOX_PROVIDERS = [
+    ("google.com", "Google (Gmail)", "https://support.google.com/mail/answer/29436"),
+    ("googlemail.com", "Google (Gmail)", "https://support.google.com/mail/answer/29436"),
+    ("gmail.com", "Google (Gmail)", "https://support.google.com/mail/answer/29436"),
+    ("outlook.com", "Microsoft (Outlook/Hotmail)", "https://support.microsoft.com/office/805c3975-d2c5-437a-80b2-a36775bb0fd0"),
+    ("hotmail.com", "Microsoft (Outlook/Hotmail)", "https://support.microsoft.com/office/805c3975-d2c5-437a-80b2-a36775bb0fd0"),
+    ("protection.outlook.com", "Microsoft (Outlook/Hotmail)", "https://support.microsoft.com/office/805c3975-d2c5-437a-80b2-a36775bb0fd0"),
+    ("yahoo.com", "Yahoo Mail", "https://senders.yahooinc.com/report-abuse"),
+]
+
+
+def _domain_of(addr: str) -> str:
+    return (addr or "").rsplit("@", 1)[-1].strip(" <>'\"").rstrip(".").lower()
+
+
+def report_links(from_addr: str = "", return_path: str = "", hops: list = None) -> list:
+    """Links zu zentralen Meldestellen, zusätzlich zum Abuse-Kontakt des Netzes (RDAP). Kein automatischer
+    Versand oder Eingriff: der Mensch entscheidet jeweils selbst, ob und wie er meldet."""
+    links = [{"label": "Spamhaus", "url": "https://www.spamhaus.org/report/"}]
+    text = " ".join((h or {}).get("hostname_header") or (h or {}).get("hostname") or "" for h in (hops or []) if isinstance(h, dict)).lower() \
+        + " " + " ".join((h or {}).get("asn") or "" for h in (hops or []) if isinstance(h, dict)).lower()
+    for key, label, url in KNOWN_MAILBOX_PROVIDERS:
+        if key in text:
+            links.append({"label": label, "url": url})
+    for addr in (from_addr, return_path):
+        dom = _domain_of(addr)
+        if dom:
+            links.append({"label": f"abuse.net: {dom}", "url": f"https://www.abuse.net/lookup.phtml?domain={dom}"})
+    seen, out = set(), []
+    for l in links:
+        if l["url"] not in seen:
+            seen.add(l["url"]); out.append(l)
+    return out
+
+
 # ------------------------------------------------------------------ Meldungsentwurf
 
 @app.get("/api/results/{rid}/report-draft")
@@ -347,8 +383,11 @@ def report_draft(rid: int):
     asn = f" ({main['asn']})" if main.get("asn") else ""
     lines = ["Dear abuse team,\n"]
     if r["kind"] == "mail":
-        subject = f"Abuse report: unsolicited email relayed via {main['ip']} ({when[:10]})"
-        lines.append(f"I received an unsolicited email that, according to its headers, was handled by {main['ip']}{asn} on {when}.\n")
+        subject = f"Abuse report: please stop sender relayed via {main['ip']} ({when[:10]})"
+        lines.append(f"I received an unsolicited/abusive email that, according to its headers, was sent or relayed by {main['ip']}{asn} on {when}.\n")
+        lines.append("I am asking the operator of this IP address/network to stop this sender from sending any further messages to me or other "
+                      "recipients — for example by suspending the originating account or mailbox, or by blocking the IP at the network level. "
+                      "I am not able to do this myself; only the network operator listed below can act on it.\n")
         lines.append("Relay chain (oldest first):")
         for h in r["hops"]:
             if h.get("label_key") or not h.get("ip"):
@@ -362,21 +401,25 @@ def report_draft(rid: int):
         lines.append(f"\nAuthentication: SPF={(a.get('spf') or {}).get('result', m.get('spf') or 'n/a')}, "
                      f"DKIM={(a.get('dkim') or {}).get('result', m.get('dkim') or 'n/a')}, DMARC={m.get('dmarc') or 'n/a'}")
         lines.append(f"From: {m.get('from', '')}   Return-Path: {m.get('return_path', '')}")
+        links = report_links(m.get("from", ""), m.get("return_path", ""), r["hops"])
     else:
-        subject = f"Abuse report: {r['query']} ({main['ip']})"
+        subject = f"Abuse report: please stop abuse from {r['query']} ({main['ip']})"
         lines.append(f"I would like to report abusive content/activity associated with {r['query']}, hosted at {main['ip']}{asn}. "
                      f"Observed on {r['created']} (UTC).\n")
+        lines.append("I am asking the operator of this IP address/network to take this content down and to stop any further abusive "
+                      "activity from this host (for example by suspending the account involved or blocking the IP).")
         lines.append("Network path (traceroute):")
         for h in r["hops"]:
             if h.get("ip") and not h.get("label_key"):
                 lines.append(f"  {h['hop']}. {h['ip']}  {h.get('hostname') or ''}  {h.get('asn') or ''}")
-    lines.append("\nPlease investigate and take appropriate action. Thank you.\n")
+        links = report_links("", "", r["hops"]) + [{"label": f"abuse.net: {r['query']}", "url": f"https://www.abuse.net/lookup.phtml?domain={r['query']}"}]
+    lines.append("\nPlease investigate, stop further abuse and take appropriate action against the account/sender involved. Thank you.\n")
     if r["kind"] == "mail" and r.get("raw_headers"):
         lines.append("----- Original headers (recipient addresses removed) -----")
         lines.append(intel.redact_headers(r["raw_headers"]))
         lines.append("----- End of headers -----\n")
     lines.append(f"Generated with 4CPA TraceMap, record SHA-256: {r.get('sha256') or 'n/a'}")
-    return {"to": targets, "subject": subject, "body": "\n".join(lines)}
+    return {"to": targets, "subject": subject, "body": "\n".join(lines), "links": links}
 
 
 # ------------------------------------------------------------------ Export

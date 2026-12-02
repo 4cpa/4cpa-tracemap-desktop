@@ -87,6 +87,9 @@
   .modal h5 { margin:14px 0 0; font-size:13px; }
   .modal label { display:block; margin-top:10px; font-size:13px; color:var(--mute); }
   .modal .row { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .r-links #r-links-list { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .r-links a { border:1px solid var(--line); border-radius:6px; padding:4px 10px; font-size:12px; text-decoration:none; color:var(--acc); }
+  #rep-btn { background:var(--warn); color:#2a1a00; border-color:var(--warn); font-weight:700; }
   .modal button.b { padding:8px 14px; background:var(--acc); color:#04121f; border:0; border-radius:6px; font-weight:600; cursor:pointer; }
   .modal button.b.g { background:none; border:1px solid var(--line); color:var(--fg); }
   #r-body { height:260px; font:12px ui-monospace,monospace; }
@@ -175,6 +178,7 @@
     <label data-i18n="report_subject"></label><input type="text" id="r-subj">
     <label></label><textarea id="r-body"></textarea>
     <p data-i18n="report_hint"></p>
+    <div id="r-links" class="r-links" hidden><label data-i18n="report_links_label"></label><div id="r-links-list"></div></div>
     <div class="row"><button class="b" id="r-copy" data-i18n="btn_copy"></button><button class="b g" id="r-mail" data-i18n="btn_mailto"></button><button class="b g" data-close data-i18n="close"></button></div>
   </div>
 </div>
@@ -416,6 +420,9 @@ async function openReport(id) {
   $('r-to').innerHTML = draft.to.length ? draft.to.map(t => `<div>${esc(t.email)} <span style="color:var(--mute)">(${esc(t.ip)} ${esc(t.asn || '')})</span></div>`).join('')
     : `<div style="color:var(--warn)">${esc(tr('no_abuse_contact'))}</div>`;
   $('r-subj').value = draft.subject; $('r-body').value = draft.body;
+  const links = draft.links || [];
+  $('r-links').hidden = !links.length;
+  $('r-links-list').innerHTML = links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('');
   $('m-report').classList.add('on');
 }
 $('r-copy').onclick = async () => {
